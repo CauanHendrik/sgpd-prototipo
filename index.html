@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SGPD — Sistema de Gestão de Processos Digitais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --sidebar: #1a1f2e;
+    --sidebar-hover: #252d40;
+    --sidebar-active: #2d68ff;
+    --primary: #2d68ff;
+    --primary-dark: #1a4fd6;
+    --primary-light: #e8effe;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* LOGIN */
+  #screen-login {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  }
+
+  .login-box {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: fadeUp 0.5s ease;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .login-logo .logo-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+
+  .login-logo h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .login-logo p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(45,104,255,0.1);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 100px; }
+
+  .form-group .required { color: var(--danger); margin-left: 2px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+  }
+
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+
+  .btn-secondary:hover { background: var(--primary-light); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+  .btn-success {
+    background: var(--success);
+    color: white;
+  }
+
+  .login-link {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* LAYOUT COM SIDEBAR */
+  .app-layout {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-logo {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+  }
+
+  .sidebar-title {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .sidebar-user {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-user .user-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+  }
+
+  .sidebar-user .user-role {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+
+  .sidebar-nav { flex: 1; padding: 12px 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover { background: var(--sidebar-hover); color: white; }
+  .nav-item.active { background: var(--sidebar-hover); color: white; border-left-color: var(--primary); }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-logout {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .logout-btn:hover { color: white; }
+
+  .main-content {
+    margin-left: 240px;
+    flex: 1;
+    padding: 32px 36px;
+    min-height: 100vh;
+  }
+
+  .page-header { margin-bottom: 28px; }
+
+  .page-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    border: 1px solid var(--border);
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    color: var(--primary);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .action-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .badge-yellow { background: var(--warning-light); color: var(--warning); }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* FORM LAYOUT */
+  .form-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    border: 1px solid var(--border);
+    max-width: 640px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  /* SUCCESS */
+  .success-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+  }
+
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--success-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 20px;
+    animation: pop 0.4s ease;
+  }
+
+  .success-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .success-meta {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .success-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  /* SOLICITACAO CARD */
+  .solicitacao-card {
+    background: var(--primary-light);
+    border: 1px solid rgba(45,104,255,0.2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+
+  .solicitacao-card .sc-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .solicitacao-card .sc-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .solicitacao-card .sc-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* NOTIFICACAO BADGE */
+  .notif-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--danger);
+    border-radius: 50%;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== TELA 1: LOGIN ========== -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-badge">SGPD</div>
+      <h1>Sistema de Gestão de<br>Processos Digitais</h1>
+      <p>Acesse sua conta para continuar</p>
+    </div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" placeholder="seu@email.com" value="cauan@empresa.com" />
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" placeholder="••••••••" value="••••••••" />
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('screen-dashboard-solicitante')" style="margin-top:8px;">
+      Entrar como Solicitante
+    </button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-dashboard-gestor')" style="margin-top:10px;width:100%;">
+      Entrar como Gestor
+    </button>
+    <div class="login-link">Esqueci minha senha</div>
+  </div>
+</div>
+
+<!-- ========== TELA 2: DASHBOARD SOLICITANTE ========== -->
+<div id="screen-dashboard-solicitante" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Cauan Silva</div>
+        <div class="user-role">Solicitante</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showScreen('screen-dashboard-solicitante')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-nova-solicitacao')">
+          <span class="nav-icon">＋</span> Nova Solicitação
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-lista-solicitacoes')">
+          <span class="nav-icon">☰</span> Minhas Solicitações
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔔</span> Notificações <span class="notif-dot"></span>
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">
+          ← Sair
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2>Bem-vindo, Cauan 👋</h2>
+        <p>Acompanhe o status das suas solicitações.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-number">3</div>
+          <div class="stat-label">Aguardando análise</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">5</div>
+          <div class="stat-label">Em execução</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">12</div>
+          <div class="stat-label">Concluídas</div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="showScreen('screen-nova-solicitacao')" style="width:auto;">
+          ＋ Nova Solicitação
+        </button>
+      </div>
+      <div class="card">
+        <p style="font-size:14px;font-weight:600;margin-bottom:16px;">Solicitações recentes</p>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Título</th><th>Prioridade</th><th>Status</th><th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr onclick="showScreen('screen-lista-solicitacoes')">
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0042</span></td>
+              <td>Integração sistema ERP</td>
+              <td><span class="badge badge-red">Alta</span></td>
+              <td><span class="badge badge-yellow">Aguardando análise</span></td>
+              <td>24/04/2026</td>
+            </tr>
+            <tr onclick="showScreen('screen-lista-solicitacoes')">
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0041</span></td>
+              <td>Relatório mensal de acesso</td>
+              <td><span class="badge badge-yellow">Média</span></td>
+              <td><span class="badge badge-blue">Em execução</span></td>
+              <td>22/04/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 3: NOVA SOLICITAÇÃO ========== -->
+<div id="screen-nova-solicitacao" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Cauan Silva</div>
+        <div class="user-role">Solicitante</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" onclick="showScreen('screen-dashboard-solicitante')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item active" onclick="showScreen('screen-nova-solicitacao')">
+          <span class="nav-icon">＋</span> Nova Solicitação
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-lista-solicitacoes')">
+          <span class="nav-icon">☰</span> Minhas Solicitações
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔔</span> Notificações <span class="notif-dot"></span>
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2>Nova Solicitação</h2>
+        <p>Preencha os campos abaixo para registrar sua demanda.</p>
+      </div>
+      <div class="form-card">
+        <div class="form-group">
+          <label>Título da solicitação <span class="required">*</span></label>
+          <input type="text" placeholder="Descreva brevemente a demanda" />
+        </div>
+        <div class="form-group">
+          <label>Descrição detalhada <span class="required">*</span></label>
+          <textarea placeholder="Explique o contexto, objetivo e impacto da solicitação..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Prioridade <span class="required">*</span></label>
+          <select>
+            <option value="">Selecione a prioridade</option>
+            <option>Alta</option>
+            <option>Média</option>
+            <option>Baixa</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="showScreen('screen-dashboard-solicitante')">Cancelar</button>
+          <button class="btn btn-secondary">Salvar rascunho</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="showScreen('screen-confirmacao-solicitacao')">Enviar solicitação</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 4: CONFIRMAÇÃO DE REGISTRO ========== -->
+<div id="screen-confirmacao-solicitacao" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Cauan Silva</div>
+        <div class="user-role">Solicitante</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" onclick="showScreen('screen-dashboard-solicitante')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-nova-solicitacao')">
+          <span class="nav-icon">＋</span> Nova Solicitação
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-lista-solicitacoes')">
+          <span class="nav-icon">☰</span> Minhas Solicitações
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔔</span> Notificações
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="success-center">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Solicitação registrada com sucesso!</div>
+        <div class="success-meta" style="font-family:'DM Mono',monospace;font-size:15px;color:var(--primary);font-weight:500;">ID: #0043</div>
+        <div class="success-meta">Status: <span class="badge badge-yellow">Aguardando análise</span></div>
+        <div class="success-meta" style="margin-top:8px;">O gestor responsável foi notificado automaticamente.</div>
+        <div class="success-actions">
+          <button class="btn btn-ghost" onclick="showScreen('screen-nova-solicitacao')">Fazer nova solicitação</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="showScreen('screen-lista-solicitacoes')">Ver minhas solicitações</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 5: LISTA DE SOLICITAÇÕES ========== -->
+<div id="screen-lista-solicitacoes" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Cauan Silva</div>
+        <div class="user-role">Solicitante</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" onclick="showScreen('screen-dashboard-solicitante')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-nova-solicitacao')">
+          <span class="nav-icon">＋</span> Nova Solicitação
+        </div>
+        <div class="nav-item active" onclick="showScreen('screen-lista-solicitacoes')">
+          <span class="nav-icon">☰</span> Minhas Solicitações
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🔔</span> Notificações
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2>Minhas Solicitações</h2>
+        <p>Acompanhe todas as suas demandas registradas.</p>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Título</th><th>Prioridade</th><th>Status</th><th>Data de criação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0043</span></td>
+              <td>Nova solicitação registrada</td>
+              <td><span class="badge badge-red">Alta</span></td>
+              <td><span class="badge badge-yellow">Aguardando análise</span></td>
+              <td>26/04/2026</td>
+            </tr>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0042</span></td>
+              <td>Integração sistema ERP</td>
+              <td><span class="badge badge-red">Alta</span></td>
+              <td><span class="badge badge-yellow">Aguardando análise</span></td>
+              <td>24/04/2026</td>
+            </tr>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0041</span></td>
+              <td>Relatório mensal de acesso</td>
+              <td><span class="badge badge-yellow">Média</span></td>
+              <td><span class="badge badge-blue">Em execução</span></td>
+              <td>22/04/2026</td>
+            </tr>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0038</span></td>
+              <td>Atualização de permissões TI</td>
+              <td><span class="badge badge-green">Baixa</span></td>
+              <td><span class="badge badge-green">Concluída</span></td>
+              <td>15/04/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 6: DASHBOARD GESTOR ========== -->
+<div id="screen-dashboard-gestor" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Ana Gestora</div>
+        <div class="user-role">Gestor</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showScreen('screen-dashboard-gestor')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-atribuir-tarefa')">
+          <span class="nav-icon">📋</span> Solicitações Pendentes <span class="notif-dot"></span>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">✔</span> Tarefas Atribuídas
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">📊</span> Relatórios
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2>Painel do Gestor</h2>
+        <p>Gerencie solicitações e atribua tarefas à equipe.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-number" style="color:var(--warning);">4</div>
+          <div class="stat-label">Pendentes de análise</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" style="color:var(--primary);">7</div>
+          <div class="stat-label">Tarefas em execução</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" style="color:var(--success);">18</div>
+          <div class="stat-label">Concluídas no mês</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <p style="font-size:14px;font-weight:600;">Solicitações pendentes de análise</p>
+          <button class="btn btn-primary" style="width:auto;" onclick="showScreen('screen-atribuir-tarefa')">Ver todas</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Ação</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0043</span></td>
+              <td>Nova solicitação registrada</td>
+              <td>Cauan Silva</td>
+              <td><span class="badge badge-red">Alta</span></td>
+              <td><button class="btn btn-primary" style="width:auto;padding:6px 14px;font-size:12px;" onclick="showScreen('screen-atribuir-tarefa')">Atribuir</button></td>
+            </tr>
+            <tr>
+              <td><span style="font-family:'DM Mono',monospace;font-size:13px;">#0042</span></td>
+              <td>Integração sistema ERP</td>
+              <td>Cauan Silva</td>
+              <td><span class="badge badge-red">Alta</span></td>
+              <td><button class="btn btn-primary" style="width:auto;padding:6px 14px;font-size:12px;" onclick="showScreen('screen-atribuir-tarefa')">Atribuir</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 7: ATRIBUIR TAREFA ========== -->
+<div id="screen-atribuir-tarefa" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Ana Gestora</div>
+        <div class="user-role">Gestor</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" onclick="showScreen('screen-dashboard-gestor')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item active" onclick="showScreen('screen-atribuir-tarefa')">
+          <span class="nav-icon">📋</span> Solicitações Pendentes
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">✔</span> Tarefas Atribuídas
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">📊</span> Relatórios
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2>Atribuir Tarefa</h2>
+        <p>Defina o executor, prazo e prioridade para a solicitação abaixo.</p>
+      </div>
+      <div class="solicitacao-card">
+        <div class="sc-label">Solicitação de origem</div>
+        <div class="sc-title">Nova solicitação registrada</div>
+        <div class="sc-meta">ID: #0043 &nbsp;·&nbsp; Solicitante: Cauan Silva &nbsp;·&nbsp; Prioridade: <strong>Alta</strong></div>
+      </div>
+      <div class="form-card">
+        <div class="form-group">
+          <label>Selecionar executor <span class="required">*</span></label>
+          <select>
+            <option value="">Selecione um executor disponível</option>
+            <option>João Executor — TI</option>
+            <option>Maria Executora — Operações</option>
+            <option>Pedro Executor — Suporte</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prazo de entrega <span class="required">*</span></label>
+          <input type="date" value="2026-05-10" />
+        </div>
+        <div class="form-group">
+          <label>Nível de prioridade da tarefa <span class="required">*</span></label>
+          <select>
+            <option value="">Selecione</option>
+            <option>Urgente</option>
+            <option selected>Alta</option>
+            <option>Média</option>
+            <option>Baixa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Instruções complementares</label>
+          <textarea placeholder="Detalhe orientações específicas para o executor..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="showScreen('screen-dashboard-gestor')">Cancelar</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="showScreen('screen-confirmacao-atribuicao')">Confirmar atribuição</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== TELA 8: CONFIRMAÇÃO DE ATRIBUIÇÃO ========== -->
+<div id="screen-confirmacao-atribuicao" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">SGPD</div>
+        <div class="sidebar-title">Sistema de Gestão de<br>Processos Digitais</div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-name">Ana Gestora</div>
+        <div class="user-role">Gestor</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" onclick="showScreen('screen-dashboard-gestor')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showScreen('screen-atribuir-tarefa')">
+          <span class="nav-icon">📋</span> Solicitações Pendentes
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">✔</span> Tarefas Atribuídas
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">📊</span> Relatórios
+        </div>
+      </nav>
+      <div class="sidebar-logout">
+        <div class="logout-btn" onclick="showScreen('screen-login')">← Sair</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="success-center">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Tarefa atribuída com sucesso!</div>
+        <div class="success-meta">Executor: <strong>João Executor — TI</strong></div>
+        <div class="success-meta">Prazo: <strong>10/05/2026</strong> &nbsp;·&nbsp; Prioridade: <strong>Alta</strong></div>
+        <div class="success-meta" style="margin-top:8px;">
+          O executor foi notificado. Status atualizado para <span class="badge badge-blue">Em execução</span>
+        </div>
+        <div class="success-actions">
+          <button class="btn btn-ghost" onclick="showScreen('screen-atribuir-tarefa')">Atribuir outra tarefa</button>
+          <button class="btn btn-primary" style="width:auto;" onclick="showScreen('screen-dashboard-gestor')">Voltar ao painel</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
